@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>6 | 7 — Pekka & Mega Knight Pop</title>
+  <style>
+    :root {
+      --bg: #000;
+      --text: #fff;
+      --glow: rgba(255,255,255,.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      isolation: isolate;
+    }
+
+    .side {
+      position: relative;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    /* Background artwork embedded */
+    .left {
+      background: center / cover no-repeat url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPoAAAEGCAYAAABMy4jrAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAGYktHRAD/AP8A/6C9p5MAAIAASURBVHja7P13vGbnWd6Lf5+y2tt3nT1V0qg3W5Il995wxUAoIRBMS+gkB8IvhOSENE5I...');
+    }
+    .right{
+      background: center / cover no-repeat url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABDgAAASTCAYAAACfy42iAAABAGlDQ1BpY2MAABiVY2BgPMEABCwGDAy5eSVFQe5OChGRUQrsDxgYgRAMEpOLCxhwA6Cqb9cgai/r4lGHC3CmpBYnA+kPQKxSBLQcaKQIkC2SDmFrgNhJELYNiF1eUlACZAeA2EUhQc5AdgqQrZGOxE5C...');
+    }
+
+    .side::before{
+      content: "";
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,.15), rgba(0,0,0,.55) 55%, rgba(0,0,0,.75));
+      backdrop-filter: blur(1px);
+      z-index: 0;
+    }
+
+    .big-number{
+      position: relative; z-index: 1;
+      font-size: clamp(6rem, 18vw, 24rem);
+      font-weight: 900;
+      text-shadow: 0 0 18px rgba(0,0,0,.75), 0 8px 28px rgba(0,0,0,.55), 0 0 10px var(--glow);
+    }
+
+    .divider {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(90deg, transparent 49.8%, rgba(255,255,255,0.18) 50%, transparent 50.2%);
+      z-index: 2;
+    }
+
+    .hint {
+      position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%);
+      font-size: .95rem; opacity: .9; z-index: 3;
+      background: rgba(255,255,255,.06);
+      padding: .5rem .75rem; border-radius: .75rem;
+      border: 1px solid rgba(255,255,255,.15);
+      backdrop-filter: blur(4px);
+      white-space: nowrap;
+    }
+
+    .particle{
+      position: fixed; top: 0; left: 0; z-index: 3;
+      font-weight: 800; color: #fff; pointer-events: none;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,.6));
+      will-change: transform, opacity;
+      animation: floatUp var(--dur, 1200ms) ease-out forwards;
+    }
+
+    @keyframes floatUp{
+      0%{ opacity:0; transform: translate(var(--dx,0), var(--dy,0)) scale(var(--s,1)) rotate(var(--rot,0deg)); }
+      10%{ opacity:1; }
+      90%{ opacity:1; }
+      100%{ opacity:0; transform: translate(var(--dx2,0), var(--dy2,-150px)) scale(var(--s,1)) rotate(var(--rot2,0deg)); }
+    }
+  </style>
+</head>
+<body>
+  <main class="split" id="split">
+    <section class="side left" data-side="left"><div class="big-number">6</div></section>
+    <section class="side right" data-side="right"><div class="big-number">7</div></section>
+    <div class="divider"></div>
+    <div class="hint">Click either side — tiny “67”s pop up ✨</div>
+  </main>
+  <script>
+    (function(){
+      const split=document.getElementById('split');
+      const MAX=200, PER=48; const active=new Set();
+      const rand=(a,b)=>Math.random()*(b-a)+a;
+      function spawn(){
+        const w=innerWidth,h=innerHeight;
+        const over=Math.max(0,(active.size+PER)-MAX);
+        if(over>0){let i=0;for(const el of active){el.remove();active.delete(el);if(++i>=over)break;}}
+        for(let i=0;i<PER;i++){
+          const el=document.createElement('div');
+          el.className='particle'; el.textContent='67';
+          el.style.left=rand(0,w-24)+'px';
+          el.style.top=rand(0,h-24)+'px';
+          el.style.fontSize=rand(10,26)+'px';
+          el.style.setProperty('--dx',rand(-24,24)+'px');
+          el.style.setProperty('--dy',rand(-8,8)+'px');
+          el.style.setProperty('--dx2',rand(-64,64)+'px');
+          el.style.setProperty('--dy2',rand(-180,-90)+'px');
+          el.style.setProperty('--rot',rand(-16,16)+'deg');
+          el.style.setProperty('--rot2',rand(-32,32)+'deg');
+          el.style.setProperty('--dur',rand(900,1600)+'ms');
+          el.style.setProperty('--s',rand(.9,1.3));
+          document.body.appendChild(el); active.add(el);
+          el.addEventListener('animationend',()=>{active.delete(el);el.remove();},{once:true});
+        }
+      }
+      split.addEventListener('click',e=>{if(e.target.closest('.side'))spawn();});
+      document.querySelectorAll('.side').forEach(side=>{side.tabIndex=0;side.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();spawn();}});});
+      addEventListener('load',()=>setTimeout(spawn,400));
+    })();
+  </script>
+</body>
+</html>
